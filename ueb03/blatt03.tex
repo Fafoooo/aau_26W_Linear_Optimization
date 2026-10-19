@@ -1,0 +1,395 @@
+% One source; build.sh selects the solution or explanation version.
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem,xcolor,booktabs,tikz}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\allowdisplaybreaks
+\providecommand{\explainmode}{0}
+\newif\ifexplain
+\ifnum\explainmode=1 \explaintrue\fi
+\newcommand{\blatttitel}[2]{\begin{center}{\Large\bfseries #1}\\[2pt]#2\end{center}}
+\newcommand{\aufgabe}[1]{\section*{Exercise #1}}
+\newcommand{\angabe}[1]{\textit{#1}\par\smallskip}
+\newcommand{\teil}[1]{\subsection*{(#1)}}
+\newcommand{\why}[1]{\text{\small\color{black!65}#1}}
+\newtcolorbox{erklbox}{colback=blue!4,colframe=blue!40,breakable,boxrule=0.5pt,
+fonttitle=\bfseries\small,title={Erklärung}}
+\newcommand{\explain}[1]{\ifexplain\begin{erklbox}#1\end{erklbox}\fi}
+\newcommand{\explainfig}[1]{\ifexplain\begin{center}#1\end{center}\fi}
+\begin{document}
+\blatttitel{Exercise sheet 3 -- \ifexplain Explanation\else Solution\fi}{Linear Optimization (311.160), WS 2026/27}
+\explain{Eine zulässige Lösung erfüllt alle Nebenbedingungen und die Nichtnegativität. Eine Schlupfvariable misst den ungenutzten Spielraum einer Ungleichung: Aus $a^Tx\le b$ wird $a^Tx+s=b$ mit $s\ge0$. Bei zwei unabhängigen Gleichungen wählen wir zwei Basisvariablen. Alle anderen heißen Nichtbasisvariablen. Für eine Basislösung setzen wir die Nichtbasisvariablen auf null. Erst wenn auch die Basisvariablen nichtnegativ sind, ist diese Basislösung zulässig.}
+
+\section*{Classroom task 3.1}
+\angabe{Maximize $x_1+2x_2$ subject to $x_1+x_2\le2$, $x_2\le1$, and $x_1,x_2\ge0$.
+Draw the feasible set in $\mathbb R^2$. Introduce slack variables $x_3,x_4$ and solve for $x_1,x_2$.
+Set $x_3=x_4=0$, mark the basic solution, and decide whether it is feasible.
+Complete: basic feasible solutions are the \underline{\hspace{2cm}} of the feasible set.}
+\teil{Sketch}
+On the lower boundary, set $x_2=0$. The left and right endpoints follow from:
+\begin{align*}
+x_1&=0 &&\why{intersection with the vertical axis}\\
+x_1+0&=2 &&\why{intersection with the sloping boundary}\\
+x_1&=2 &&\why{remove the zero term}
+\end{align*}
+On the upper boundary, set $x_2=1$:
+\begin{align*}
+x_1&=0 &&\why{intersection with the vertical axis}\\
+x_1+1&=2 &&\why{intersection with the sloping boundary}\\
+x_1&=2-1 &&\why{subtract $1$}\\
+x_1&=1 &&\why{subtract}
+\end{align*}
+Endpoint checks: for $x_2=0$, the sums $0+0=0$ and $2+0=2$ do not exceed $2$;
+for $x_2=1$, the sums $0+1=1$ and $1+1=2$ do not exceed $2$. All coordinates are nonnegative.
+Thus the vertices are $(0,0)$, $(2,0)$, $(1,1)$, and $(0,1)$.
+\begin{center}
+% grafik-verlangt
+\begin{tikzpicture}[scale=2]
+\fill[blue!12] (0,0)--(2,0)--(1,1)--(0,1)--cycle;
+\draw[->] (-.15,0)--(2.6,0) node[right] {$x_1$};
+\draw[->] (0,-.15)--(0,2.4) node[above] {$x_2$};
+\draw[thick] (0,2)--(2,0) node[pos=.28,right] {$x_1+x_2=2$};
+\draw[thick] (0,1)--(2.3,1) node[right] {$x_2=1$};
+\draw[thick] (0,0)--(2,0)--(1,1)--(0,1)--cycle;
+\fill (0,0) circle (.025) node[below left] {$(0,0)$};
+\fill (2,0) circle (.025) node[below] {$(2,0)$};
+\fill (0,1) circle (.025) node[left] {$(0,1)$};
+\fill[red] (1,1) circle (.035) node[above right] {$(1,1)$};
+\node[blue!60!black] at (.65,.4) {feasible};
+\end{tikzpicture}
+\end{center}
+\[\boxed{P=\operatorname{conv}\{(0,0),(2,0),(1,1),(0,1)\}.}\]
+\explain{Wir bleiben rechts von der senkrechten Achse, oberhalb der waagrechten Achse, unter $x_2=1$ und unter $x_1+x_2=2$. Die Schnittmenge ist die blaue Fläche einschließlich Rand. $\operatorname{conv}$ bedeutet konvexe Hülle: alle Mischungen der genannten Eckpunkte. Der rote Punkt wird gleich als Basislösung berechnet.}
+
+\teil{Slack equations and dictionary}
+\begin{align*}
+x_1+x_2+x_3&=2 &&\why{add slack to the first constraint}\\
+x_2+x_4&=1 &&\why{add slack to the second constraint}\\
+x_2&=1-x_4 &&\why{subtract $x_4$}\\
+x_1+(1-x_4)+x_3&=2 &&\why{substitute for $x_2$}\\
+x_1&=2-(1-x_4)-x_3 &&\why{subtract $(1-x_4)+x_3$}\\
+x_1&=2-1+x_4-x_3 &&\why{distribute the minus sign}\\
+x_1&=1+x_4-x_3 &&\why{$2-1=1$}\\
+x_1&=1-x_3+x_4 &&\why{reorder terms}
+\end{align*}
+All four variables must be nonnegative.
+\[\boxed{x_1=1-x_3+x_4,\qquad x_2=1-x_4.}\]
+\explain{Wir lösen zuerst die zweite Gleichung, weil darin $x_1$ nicht vorkommt. Ihr Ergebnis setzen wir in die erste ein. Das ist ein Wörterbuch: Sind $x_3,x_4$ festgelegt, können wir $x_1,x_2$ direkt ablesen. Nicht jede Wahl liefert eine zulässige Lösung; alle vier Werte müssen nichtnegativ bleiben.}
+
+\teil{Basic solution and check}
+\begin{align*}
+x_1&=1-0+0 &&\why{set $x_3,x_4$ to zero}\\
+x_1&=1 &&\why{evaluate}\\
+x_2&=1-0 &&\why{set $x_4$ to zero}\\
+x_2&=1 &&\why{evaluate}
+\end{align*}
+Check in the slack equations:
+\begin{align*}
+x_1+x_2+x_3&=1+1+0 &&\why{substitute the basic point}\\
+&=2 &&\why{add; first right-hand side}\\
+x_2+x_4&=1+0 &&\why{substitute the basic point}\\
+&=1 &&\why{add; second right-hand side}
+\end{align*}
+Each component of $(1,1,0,0)$ is nonnegative. The point is marked in red in the sketch.
+\[\boxed{(x_1,x_2,x_3,x_4)=(1,1,0,0)\text{ is basic feasible}.}\]
+\explain{Null Schlupf heißt: Beide ursprünglichen Ungleichungen sind hier genau ausgeschöpft. Deshalb liegt der Punkt am Schnitt zweier Randgeraden. Eine Basislösung kann grundsätzlich negative Werte haben; die Nichtnegativität muss man zusätzlich prüfen.}
+
+\teil{Geometric interpretation}
+\[\boxed{\text{Basic feasible solutions correspond to vertices (extreme points).}}\]
+\explain{Ein Extrempunkt lässt sich nicht als echte Mischung zweier verschiedener zulässiger Punkte schreiben. Bei der Darstellung mit Schlupfvariablen entsprechen zulässige Basislösungen genau solchen Ecken. Mehrere verschiedene Basen können bei Entartung denselben Eckpunkt beschreiben; die Aussage betrifft Punkte, nicht die Anzahl der Basen.}
+
+\aufgabe{3.1}
+\angabe{Maximize $2x_1+3x_2+x_3$ subject to
+\[
+x_1+2x_2+x_3+x_4=4,\qquad 2x_1+x_2+2x_3+x_5=5,\qquad x_1,x_2,x_3,x_4,x_5\ge0.
+\]
+(1) Determine $A$ and $b$. (2) Choose a basis and nonbasis.
+(3) Write $A_Bx_B=b-A_Nx_N$. (4) Solve for $x_B$ in terms of $x_N$.}
+\teil{1}
+With variable order $x=(x_1,x_2,x_3,x_4,x_5)^T$,
+\[\boxed{A=\begin{pmatrix}1&2&1&1&0\\2&1&2&0&1\end{pmatrix},\qquad b=\begin{pmatrix}4\\5\end{pmatrix}.}\]
+\explain{Jede Zeile von $A$ gehört zu einer Gleichung, jede Spalte zu einer Variable. Fehlt eine Variable, ist ihr Koeffizient null. Die Zielfunktion gehört nicht in $A$, sondern hätte den eigenen Koeffizientenvektor $(2,3,1,0,0)^T$.}
+
+\teil{2}
+Choose columns 1 and 2:
+\[
+B=\{1,2\},\quad N=\{3,4,5\},\quad
+A_B=\begin{pmatrix}1&2\\2&1\end{pmatrix},\quad
+A_N=\begin{pmatrix}1&1&0\\2&0&1\end{pmatrix}.
+\]
+\begin{align*}
+\det A_B&=1\cdot1-2\cdot2 &&\why{$2\times2$ determinant formula}\\
+&=1-4 &&\why{multiply}\\
+&=-3 &&\why{subtract}
+\end{align*}
+The determinant is nonzero, so these two columns are independent.
+\[\boxed{B=\{1,2\},\quad N=\{3,4,5\},\quad x_B=(x_1,x_2)^T,\quad x_N=(x_3,x_4,x_5)^T.}\]
+\explain{Eine Basis muss so viele unabhängige Spalten enthalten wie es unabhängige Gleichungen gibt: hier zwei. Wir wählen nicht die einfachsten Schlupfspalten, sondern $x_1,x_2$, damit das Auflösen sichtbar wird. Die Determinante prüft die Unabhängigkeit. Die Nichtbasis enthält genau die übrigen Spalten.}
+
+\teil{3}
+\begin{align*}
+A_Bx_B+A_Nx_N&=b &&\why{partition the columns of $A$}\\
+A_Bx_B&=b-A_Nx_N &&\why{subtract $A_Nx_N$}
+\end{align*}
+\[\boxed{\begin{pmatrix}1&2\\2&1\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}
+=\begin{pmatrix}4\\5\end{pmatrix}-\begin{pmatrix}1&1&0\\2&0&1\end{pmatrix}\begin{pmatrix}x_3\\x_4\\x_5\end{pmatrix}.}\]
+\explain{Die Spalten werden nur in zwei Gruppen aufgeteilt; an den ursprünglichen Gleichungen ändert sich nichts. Der Term mit den frei wählbaren Nichtbasisvariablen kommt auf die rechte Seite.}
+
+\teil{4}
+\begin{align*}
+x_1+2x_2&=4-x_3-x_4 &&\why{first row of the split system}\\
+x_1&=4-x_3-x_4-2x_2 &&\why{subtract $2x_2$}\\
+2x_1+x_2&=5-2x_3-x_5 &&\why{second row}\\
+2(4-x_3-x_4-2x_2)+x_2&=5-2x_3-x_5 &&\why{substitute for $x_1$}\\
+8-2x_3-2x_4-4x_2+x_2&=5-2x_3-x_5 &&\why{distribute $2$}\\
+8-2x_3-2x_4-3x_2&=5-2x_3-x_5 &&\why{combine $x_2$ terms}\\
+8-2x_4-3x_2&=5-x_5 &&\why{add $2x_3$}\\
+-3x_2&=5-x_5-8+2x_4 &&\why{subtract $8-2x_4$}\\
+-3x_2&=-3-x_5+2x_4 &&\why{$5-8=-3$}\\
+-3x_2&=-3+2x_4-x_5 &&\why{reorder terms}\\
+x_2&=1-\tfrac23x_4+\tfrac13x_5 &&\why{divide by $-3$}
+\end{align*}
+\explain{Wir ersetzen $x_1$ in der zweiten Gleichung durch die erste Gleichung. Die $x_3$-Terme heben sich auf. Das ist kein Weglassen einer Variable, sondern eine Folge ihrer Koeffizienten. Beim Dividieren durch $-3$ wechseln die Vorzeichen aller Terme.}
+\begin{align*}
+x_1&=4-x_3-x_4-2(1-\tfrac23x_4+\tfrac13x_5) &&\why{substitute for $x_2$}\\
+&=4-x_3-x_4-2+\tfrac43x_4-\tfrac23x_5 &&\why{distribute $-2$}\\
+&=2-x_3-x_4+\tfrac43x_4-\tfrac23x_5 &&\why{$4-2=2$}\\
+&=2-x_3+\tfrac13x_4-\tfrac23x_5 &&\why{combine $x_4$ terms}
+\end{align*}
+\explain{Das berechnete $x_2$ wird zurückgesetzt. Die Klammer wird mit $-2$, nicht mit $+2$, multipliziert. Danach fassen wir nur gleichartige Terme zusammen.}
+Check both equations for arbitrary nonbasic values:
+\begingroup\small
+\begin{align*}
+x_1+2x_2+x_3+x_4&=(2-x_3+\tfrac13x_4-\tfrac23x_5)
++2(1-\tfrac23x_4+\tfrac13x_5)+x_3+x_4 &&\why{substitute}\\
+&=2-x_3+\tfrac13x_4-\tfrac23x_5+2-\tfrac43x_4+\tfrac23x_5+x_3+x_4 &&\why{distribute $2$}\\
+&=(2+2)+(-1+1)x_3+(\tfrac13-\tfrac43+1)x_4+(-\tfrac23+\tfrac23)x_5 &&\why{group like terms}\\
+&=4+0x_3+(-1+1)x_4+0x_5 &&\why{evaluate two-term sums}\\
+&=4+0x_3+0x_4+0x_5 &&\why{$-1+1=0$}\\
+&=4 &&\why{zero multiples vanish}\\
+2x_1+x_2+2x_3+x_5&=2(2-x_3+\tfrac13x_4-\tfrac23x_5)
++(1-\tfrac23x_4+\tfrac13x_5)+2x_3+x_5 &&\why{substitute}\\
+&=4-2x_3+\tfrac23x_4-\tfrac43x_5+1-\tfrac23x_4+\tfrac13x_5+2x_3+x_5 &&\why{distribute $2$}\\
+&=(4+1)+(-2+2)x_3+(\tfrac23-\tfrac23)x_4+(-\tfrac43+\tfrac13+1)x_5 &&\why{group like terms}\\
+&=5+0x_3+0x_4+(-1+1)x_5 &&\why{evaluate two-term sums}\\
+&=5+0x_3+0x_4+0x_5 &&\why{$-1+1=0$}\\
+&=5 &&\why{zero multiples vanish}
+\end{align*}
+\endgroup
+\[\boxed{x_B=\begin{pmatrix}2-x_3+\tfrac13x_4-\tfrac23x_5\\1-\tfrac23x_4+\tfrac13x_5\end{pmatrix}.}\]
+\explain{Die Probe gilt nicht nur für einen Zahlenwert, sondern für jede Wahl der Nichtbasisvariablen. So ist das ganze Wörterbuch bestätigt. Für eine zulässige Wahl müssen zusätzlich $x_N\ge0$ und beide angezeigten Ausdrücke nichtnegativ sein. Bei $x_N=0$ erhalten wir die zulässige Basislösung $(2,1,0,0,0)^T$.}
+
+\aufgabe{3.2}
+\angabe{Maximize $z=x_1-2x_2-3x_3$ subject to
+\[
+-x_1+2x_2+3x_3\le3,\quad x_1-x_2-2x_3\le2,\quad 2x_1+x_2+x_3\le7,
+\quad x_1,x_2,x_3\ge0.
+\]
+(1) Introduce $x_4,x_5,x_6$ for standard form and evaluate slacks and $z$ at the origin.
+(2) Solve for $x_4,x_5,x_6$; how far can only $x_1$ increase while all variables remain nonnegative?
+(3) Could increasing $x_2$ or $x_3$ instead improve the maximization objective?}
+\teil{1}
+Standard form:
+\[\boxed{\begin{aligned}
+\text{maximize }&z=x_1-2x_2-3x_3,\\
+-x_1+2x_2+3x_3+x_4&=3,\\
+x_1-x_2-2x_3+x_5&=2,\\
+2x_1+x_2+x_3+x_6&=7,\\
+x_1,x_2,x_3,x_4,x_5,x_6&\ge0.
+\end{aligned}}\]
+\explain{Alle drei Nebenbedingungen haben das Zeichen $\le$. Deshalb addieren wir in jeder Zeile eine eigene nichtnegative Schlupfvariable. Die Zielfunktion bleibt gleich, weil die neuen Variablen darin den Koeffizienten null haben.}
+At $x_1=x_2=x_3=0$:
+\begin{align*}
+-0+2\cdot0+3\cdot0+x_4&=3 &&\why{substitute into row 1}\\
+x_4&=3 &&\why{all products with zero vanish}\\
+0-0-2\cdot0+x_5&=2 &&\why{substitute into row 2}\\
+x_5&=2 &&\why{evaluate the zero terms}\\
+2\cdot0+0+0+x_6&=7 &&\why{substitute into row 3}\\
+x_6&=7 &&\why{evaluate the zero terms}\\
+z&=0-2\cdot0-3\cdot0 &&\why{substitute into the objective}\\
+&=0 &&\why{evaluate}
+\end{align*}
+Check: the left sides of the three slack equations are $3$, $2$, and $7$, respectively, since all original-variable terms vanish; all six variables are nonnegative.
+\[\boxed{(x_4,x_5,x_6)=(3,2,7),\qquad z=0.}\]
+\explain{Der Ursprung ist bereits zulässig. Am Ursprung ist noch kein Spielraum verbraucht, deshalb sind die Schlupfwerte genau die rechten Seiten. Diese Schlupfvariablen bilden die Startbasis.}
+
+\teil{2}
+\begin{align*}
+x_4&=3-(-x_1+2x_2+3x_3) &&\why{subtract the other terms in row 1}\\
+x_4&=3+x_1-2x_2-3x_3 &&\why{distribute the minus sign}\\
+x_5&=2-(x_1-x_2-2x_3) &&\why{subtract the other terms in row 2}\\
+x_5&=2-x_1+x_2+2x_3 &&\why{distribute the minus sign}\\
+x_6&=7-(2x_1+x_2+x_3) &&\why{subtract the other terms in row 3}\\
+x_6&=7-2x_1-x_2-x_3 &&\why{distribute the minus sign}
+\end{align*}
+\[\boxed{x_4=3+x_1-2x_2-3x_3,\quad x_5=2-x_1+x_2+2x_3,\quad x_6=7-2x_1-x_2-x_3.}\]
+\explain{Das neue Wörterbuch sagt, wie sich jede Schlupfvariable verändert. Ein positives Vorzeichen vor $x_1$ in $x_4$ bedeutet: Diese Nebenbedingung wird beim Erhöhen von $x_1$ lockerer. Die negativen Vorzeichen in $x_5,x_6$ bedeuten: Dort wird Spielraum verbraucht.}
+Set $x_2=x_3=0$ and write $x_1=t$ with $t\ge0$:
+\begin{align*}
+x_4&=3+t-2\cdot0-3\cdot0 &&\why{substitute}\\
+x_4&=3+t &&\why{evaluate zero terms}\\
+x_5&=2-t+0+2\cdot0 &&\why{substitute}\\
+x_5&=2-t &&\why{evaluate zero terms}\\
+x_6&=7-2t-0-0 &&\why{substitute}\\
+x_6&=7-2t &&\why{evaluate zero terms}
+\end{align*}
+The condition $x_4\ge0$ holds for every $t\ge0$. The remaining conditions give:
+\begin{align*}
+2-t&\ge0 &&\why{require $x_5$ nonnegative}\\
+2&\ge t &&\why{add $t$}\\
+7-2t&\ge0 &&\why{require $x_6$ nonnegative}\\
+7&\ge2t &&\why{add $2t$}\\
+\tfrac72&\ge t &&\why{divide by $2$}
+\end{align*}
+\[\boxed{0\le t\le\min\{2,7/2\}=2.}\]
+\explain{Das ist der Quotiententest: $x_5$ wird nach einer Erhöhung um $2$ null, $x_6$ erst nach einer Erhöhung um $7/2$. Wir müssen beim ersten Engpass stoppen. $x_4$ liefert keine obere Grenze, weil es größer wird. $x_1$ tritt in die Basis ein, $x_5$ verlässt sie.}
+Endpoint check:
+\begin{align*}
+x_4&=3+2 &&\why{substitute $t=2$}\\
+x_4&=5 &&\why{add}\\
+x_5&=2-2 &&\why{substitute $t=2$}\\
+x_5&=0 &&\why{subtract}\\
+x_6&=7-2\cdot2 &&\why{substitute $t=2$}\\
+x_6&=7-4 &&\why{multiply}\\
+x_6&=3 &&\why{subtract}\\
+z&=2-2\cdot0-3\cdot0 &&\why{substitute the endpoint}\\
+z&=2 &&\why{evaluate}
+\end{align*}
+Thus every component is nonnegative; the dictionary preserves all three equations.
+\[\boxed{x=(2,0,0,5,0,3)^T,\qquad z=2.}\]
+\explainfig{\begin{tikzpicture}[x=1.6cm,y=1cm]
+\draw[->] (0,0)--(4,0) node[right] {$x_1$};
+\draw[blue,line width=2pt] (0,0)--(2,0);
+\draw (0,-.1)--(0,.1) node[above] {Start: $z=0$};
+\draw (2,-.1)--(2,.1) node[above] {Stopp: $x_5=0$, $z=2$};
+\draw (3.5,-.1)--(3.5,.1) node[below] {$7/2$};
+\node[below] at (1,-.15) {zulässige Erhöhung};
+\end{tikzpicture}}
+
+\teil{3}
+For increasing only $x_2$, set $(x_1,x_2,x_3)=(0,t,0)$:
+\begin{align*}
+z&=0-2t-3\cdot0 &&\why{substitute}\\
+z&=-2t &&\why{evaluate the zero terms}\\
+z&<0 &&\why{for every $t>0$}
+\end{align*}
+For increasing only $x_3$, set $(x_1,x_2,x_3)=(0,0,t)$:
+\begin{align*}
+z&=0-2\cdot0-3t &&\why{substitute}\\
+z&=-3t &&\why{evaluate the zero terms}\\
+z&<0 &&\why{for every $t>0$}
+\end{align*}
+\[\boxed{\text{Neither direction improves }z\text{ from the origin when the other variables stay fixed.}}\]
+\explain{Gefragt ist die Verbesserung der Zielfunktion, nicht bloß die Zulässigkeit. Kleine positive Erhöhungen von $x_2$ oder $x_3$ sind zulässig, würden aber den Startwert $0$ verschlechtern. Das verbietet nicht allgemein, diese Variablen später gemeinsam mit anderen zu verändern. Ob global schon das Optimum erreicht ist, beweisen wir erst mit dem neuen Wörterbuch.}
+
+\aufgabe{3.3}
+\angabe{Continue with the linear program in Exercise 3.2.
+(4) Express $x_1,x_4,x_6$ in terms of $x_2,x_3,x_5$.
+(5) Express the objective in those variables and explain why the current basic solution is optimal.
+(6) State the optimal solution and objective value.}
+\teil{4}
+Use row 2 to make $x_1$ basic:
+\begin{align*}
+x_1-x_2-2x_3+x_5&=2 &&\why{second standard-form equation}\\
+x_1&=2+x_2+2x_3-x_5 &&\why{add $x_2+2x_3-x_5$}
+\end{align*}
+\explain{Nach dem Schritt aus 3.2 ist $x_5=0$. Wir tauschen deshalb $x_1$ und $x_5$ zwischen Nichtbasis und Basis. Dieses Umstellen heißt Pivotieren. Die neue Nichtbasis ist $(x_2,x_3,x_5)$; sie wird bei der aktuellen Basislösung auf null gesetzt.}
+\begin{align*}
+x_4&=3+(2+x_2+2x_3-x_5)-2x_2-3x_3 &&\why{substitute for $x_1$}\\
+&=3+2+x_2+2x_3-x_5-2x_2-3x_3 &&\why{remove parentheses}\\
+&=5+x_2+2x_3-x_5-2x_2-3x_3 &&\why{$3+2=5$}\\
+&=5-x_2+2x_3-x_5-3x_3 &&\why{combine $x_2$ terms}\\
+&=5-x_2-x_3-x_5 &&\why{combine $x_3$ terms}
+\end{align*}
+\explain{Beim Einsetzen in $x_4$ steht vor der Klammer ein Plus. Deshalb bleiben die Vorzeichen zunächst unverändert. Erst danach werden die $x_2$- und $x_3$-Terme einzeln zusammengefasst.}
+\begin{align*}
+x_6&=7-2(2+x_2+2x_3-x_5)-x_2-x_3 &&\why{substitute for $x_1$}\\
+&=7-4-2x_2-4x_3+2x_5-x_2-x_3 &&\why{distribute $-2$}\\
+&=3-2x_2-4x_3+2x_5-x_2-x_3 &&\why{$7-4=3$}\\
+&=3-3x_2-4x_3+2x_5-x_3 &&\why{combine $x_2$ terms}\\
+&=3-3x_2-5x_3+2x_5 &&\why{combine $x_3$ terms}
+\end{align*}
+\[\boxed{\begin{aligned}
+x_1&=2+x_2+2x_3-x_5,\\
+x_4&=5-x_2-x_3-x_5,\\
+x_6&=3-3x_2-5x_3+2x_5.
+\end{aligned}}\]
+\explain{In $x_6$ muss wirklich jeder Klammerterm mit $-2$ multipliziert werden. Besonders der Term $-x_5$ wird zu $+2x_5$. Die Konstanten $2,5,3$ sind die neuen Basiswerte.}
+Check by substitution into all standard-form equations:
+\begin{align*}
+R_1&:=-x_1+2x_2+3x_3+x_4 &&\why{row 1 left-hand side}\\
+R_2&:=x_1-x_2-2x_3+x_5 &&\why{row 2 left-hand side}\\
+R_3&:=2x_1+x_2+x_3+x_6 &&\why{row 3 left-hand side}
+\end{align*}
+\begingroup\small
+\begin{align*}
+R_1&=-(2+x_2+2x_3-x_5)+2x_2+3x_3
+ +(5-x_2-x_3-x_5) &&\why{substitute}\\
+&=-2-x_2-2x_3+x_5+2x_2+3x_3+5-x_2-x_3-x_5 &&\why{remove parentheses}\\
+&=(-2+5)+(-1+2-1)x_2+(-2+3-1)x_3+(1-1)x_5 &&\why{group like terms}\\
+&=3+(1-1)x_2+(1-1)x_3+0x_5 &&\why{evaluate two-term sums}\\
+&=3+0x_2+0x_3+0x_5 &&\why{$1-1=0$}\\
+&=3 &&\why{zero multiples vanish}\\
+R_2&=(2+x_2+2x_3-x_5)-x_2-2x_3+x_5 &&\why{substitute}\\
+&=2+x_2+2x_3-x_5-x_2-2x_3+x_5 &&\why{remove parentheses}\\
+&=2+(1-1)x_2+(2-2)x_3+(-1+1)x_5 &&\why{group like terms}\\
+&=2+0x_2+0x_3+0x_5 &&\why{evaluate two-term sums}\\
+&=2 &&\why{zero multiples vanish}\\
+R_3&=2(2+x_2+2x_3-x_5)+x_2+x_3
+ +(3-3x_2-5x_3+2x_5) &&\why{substitute}\\
+&=4+2x_2+4x_3-2x_5+x_2+x_3+3-3x_2-5x_3+2x_5 &&\why{distribute $2$}\\
+&=(4+3)+(2+1-3)x_2+(4+1-5)x_3+(-2+2)x_5 &&\why{group like terms}\\
+&=7+(3-3)x_2+(5-5)x_3+0x_5 &&\why{evaluate two-term sums}\\
+&=7+0x_2+0x_3+0x_5 &&\why{evaluate remaining differences}\\
+&=7 &&\why{zero multiples vanish}
+\end{align*}
+\endgroup
+\explain{Die drei Proben bestätigen, dass wir weiterhin dasselbe Gleichungssystem beschreiben. Die neue Darstellung ist keine neue Nebenbedingung, sondern nur eine andere Auflösung des alten Systems.}
+
+\teil{5}
+\begin{align*}
+z&=x_1-2x_2-3x_3 &&\why{original objective}\\
+z&=(2+x_2+2x_3-x_5)-2x_2-3x_3 &&\why{substitute for $x_1$}\\
+z&=2+x_2+2x_3-x_5-2x_2-3x_3 &&\why{remove parentheses}\\
+z&=2-x_2+2x_3-x_5-3x_3 &&\why{combine $x_2$ terms}\\
+z&=2-x_2-x_3-x_5 &&\why{combine $x_3$ terms}
+\end{align*}
+\explain{Jetzt steht die Zielfunktion nur noch in den Nichtbasisvariablen. Ihre Koeffizienten heißen reduzierte Kosten. Bei diesem Maximierungsproblem sind alle drei negativ: Jede positive Nichtbasisvariable zieht etwas von $2$ ab. Die Konstanten allein reichen aber noch nicht; wir müssen zeigen, dass die Basislösung auch zulässig ist.}
+For every feasible point, nonnegativity gives
+\begin{align*}
+x_2+x_3+x_5&\ge0 &&\why{sum of nonnegative variables}\\
+-(x_2+x_3+x_5)&\le0 &&\why{multiply by $-1$; reverse inequality}\\
+2-(x_2+x_3+x_5)&\le2 &&\why{add $2$}\\
+z&\le2 &&\why{use the objective dictionary}
+\end{align*}
+At $x_2=x_3=x_5=0$, the dictionary gives $x_1=2$, $x_4=5$, and $x_6=3$; each is nonnegative. This feasible basic point attains the upper bound, as checked in 3.2(2). Hence it is optimal. $\square$
+\[\boxed{z=2-x_2-x_3-x_5\le2\text{ for every feasible point; the current basis is optimal.}}\]
+\explain{Das ist ein globaler Beweis, kein bloß lokaler Test einer Richtung: Die Schranke gilt für jede zulässige Lösung. Die aktuelle Basislösung erreicht diese Schranke. Also kann keine andere zulässige Lösung besser sein.}
+
+\teil{6}
+Check in the original inequalities and the original objective:
+\begin{align*}
+-x_1+2x_2+3x_3&=-2+2\cdot0+3\cdot0 &&\why{substitute $(2,0,0)$}\\
+&=-2 &&\why{evaluate zero terms}\\
+-2&\le3 &&\why{first constraint satisfied}\\
+x_1-x_2-2x_3&=2-0-2\cdot0 &&\why{substitute $(2,0,0)$}\\
+&=2 &&\why{evaluate zero terms}\\
+2&\le2 &&\why{second constraint satisfied}\\
+2x_1+x_2+x_3&=2\cdot2+0+0 &&\why{substitute $(2,0,0)$}\\
+&=4+0+0 &&\why{multiply}\\
+&=4 &&\why{add}\\
+4&\le7 &&\why{third constraint satisfied}\\
+z&=2-2\cdot0-3\cdot0 &&\why{substitute into original objective}\\
+z&=2 &&\why{evaluate}
+\end{align*}
+\[\boxed{(x_1^*,x_2^*,x_3^*)=(2,0,0),\qquad z^*=2.}\]
+\[\boxed{\text{Including slacks: }(x_1^*,x_2^*,x_3^*,x_4^*,x_5^*,x_6^*)=(2,0,0,5,0,3).}\]
+\explain{Die Antwort in den ursprünglichen Variablen ist $(2,0,0)$. Die Schlupfwerte sagen zusätzlich, wie viel Spielraum übrig bleibt: $5$ in der ersten, $0$ in der zweiten und $3$ in der dritten Nebenbedingung. Weil $z=2$ nur bei $x_2=x_3=x_5=0$ möglich ist, erzwingt das Wörterbuch dann $x_1=2$. Die optimale Lösung ist deshalb sogar eindeutig.}
+\end{document}
