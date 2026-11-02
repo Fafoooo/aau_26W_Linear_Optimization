@@ -1,0 +1,439 @@
+% One source, two output modes; based on solve-and-explain/templates/blatt.tex.
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem,xcolor,booktabs,tikz}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\allowdisplaybreaks
+\providecommand{\explainmode}{0}
+\newif\ifexplain\ifnum\explainmode=1 \explaintrue\fi
+\newcommand{\blatttitel}[2]{\begin{center}{\Large\bfseries #1}\\[2pt]#2\end{center}}
+\newcommand{\aufgabe}[1]{\section*{#1}}
+\newcommand{\angabe}[1]{\textit{#1}\par\smallskip}
+\newcommand{\teil}[1]{\subsection*{(#1)}}
+\newcommand{\why}[1]{\text{\small\color{black!65}#1}}
+\newtcolorbox{erklbox}{colback=blue!4,colframe=blue!40,breakable,boxrule=0.5pt,fonttitle=\bfseries\small,title={Erklärung}}
+\newcommand{\explain}[1]{\ifexplain\begin{erklbox}#1\end{erklbox}\fi}
+\newcommand{\explainfig}[1]{\ifexplain\begin{center}#1\end{center}\fi}
+\begin{document}
+\blatttitel{Exercise sheet 5 -- \ifexplain Explanation\else Solution\fi}{Linear Optimization (311.160), WS 2026/27}
+\explain{Ein \textbf{Dictionary} schreibt die Basisvariablen als Funktionen der Nichtbasisvariablen. Setzt man die Nichtbasisvariablen auf null, erhält man die aktuelle Basislösung. \textbf{Reduced costs} sind die Koeffizienten der Nichtbasisvariablen in der Zielfunktion. Beim Maximieren zeigt ein positiver Koeffizient eine verbessernde Richtung an. Ein \textbf{Pivot} tauscht eine Nichtbasisvariable mit einer Basisvariable.}
+
+\aufgabe{Classroom task 5.1}
+\angabe{Complete the simplex pseudocode: specify the starting point, the desired property of the reduced cost vector and its meaning, the choice of the leaving variable, and the update after choosing both variables.}
+Use the convention
+\[
+x_B=\bar b-\bar A x_N,\qquad z=\bar z+\bar c_N^{\mathsf T}x_N.
+\]
+\begin{enumerate}[label=\arabic*.]
+\item Require a feasible basis $B$, with an invertible basis matrix and $\bar b\geq0$; set $x_N=0$ and $x_B=\bar b$. If none is known, first run Phase I.
+\item Repeat the following steps.
+\item Compute the reduced costs $\bar c_N$.
+\item If every reduced cost is nonpositive, stop: the current feasible basic solution is optimal.
+\item Choose a nonbasic variable $x_j$ with $\bar c_j>0$ to enter.
+\item Let $I_j=\{i:\bar a_{ij}>0\}$. If $I_j$ is empty, stop: the LP is unbounded above. Otherwise choose a leaving row
+\[
+ i^*\in\operatorname*{arg\,min}_{i\in I_j}\frac{\bar b_i}{\bar a_{ij}}.
+\]
+The leaving variable is $x_{B_{i^*}}$.
+\item Pivot on $\bar a_{i^*j}$: solve the leaving row for $x_j$, substitute it in the other rows and objective, and exchange $j$ and $B_{i^*}$ in $N$ and $B$.
+\item Return to step 3. For guaranteed finite termination, use Bland's rule for entering and ratio-test ties.
+\end{enumerate}
+\explain{Die Startbasis muss zulässig sein: Sonst startet der Quotiententest an einem Punkt außerhalb des erlaubten Bereichs. Bei $x_B=\bar b-\bar A x_N$ begrenzen nur \emph{positive} Einträge in der Eintrittsspalte die Erhöhung. Ist die Spalte überall nichtpositiv, wächst keine Basisvariable ins Negative; mit positivem Zielfunktionskoeffizienten ist das Problem unbeschränkt. Bland wählt die kleinste zulässige Variablenkennung und verhindert Zyklen bei entarteten Pivots.}
+\[\boxed{\bar c_N\leq0:\ \text{optimal};\qquad I_j=\varnothing\text{ and }\bar c_j>0:\ \text{unbounded}.}\]
+
+\aufgabe{Exercise 5.1: Multiple optimal solutions}
+\angabe{Maximize $x_1+x_2$ subject to $2x_1-x_2\leq16$, $-x_1+x_2\leq5$, $x_1+x_2\leq10$, $x_1,x_2\geq0$. (1) Solve by simplex. (2) Obtain a different optimum by a different first pivot. (3) Solve graphically and give a general criterion for nonunique optimal solutions.}
+\teil{1: First simplex path}
+Introduce nonnegative slacks $s_1,s_2,s_3$. The initial dictionary is
+\begin{align*}
+s_1&=16-2x_1+x_2 &&\why{first constraint}\\
+s_2&=5+x_1-x_2 &&\why{second constraint}\\
+s_3&=10-x_1-x_2 &&\why{third constraint}\\
+z&=x_1+x_2 &&\why{objective}
+\end{align*}
+The initial basis is $(s_1,s_2,s_3)$; its values $(16,5,10)$ are nonnegative. Both reduced costs are $1$. Choose $x_1$ to enter. The eligible ratios are
+\begin{align*}
+r_{s_1}&=16/2 &&\why{coefficient of $x_1$ in $\bar A$ is $2$}\\
+r_{s_1}&=8 &&\why{division}\\
+r_{s_3}&=10/1 &&\why{coefficient of $x_1$ in $\bar A$ is $1$}\\
+r_{s_3}&=10 &&\why{division}
+\end{align*}
+The $s_2$ row increases with $x_1$ and gives no upper bound. Thus $s_1$ leaves, with step $8$.
+\begin{align*}
+s_1&=16-2x_1+x_2 &&\why{leaving row}\\
+s_1+2x_1&=16+x_2 &&\why{add $2x_1$}\\
+2x_1&=16+x_2-s_1 &&\why{subtract $s_1$}\\
+x_1&=8+\tfrac12x_2-\tfrac12s_1 &&\why{divide by $2$}
+\end{align*}
+\explain{Bei gleichem Anfangsgewinn darf man $x_1$ oder $x_2$ wählen. Hier starten wir mit $x_1$. Von den abnehmenden Schlupfvariablen erreicht $s_1$ zuerst null. Deshalb wird genau diese Zeile nach $x_1$ aufgelöst.}
+Substitute the new $x_1$ row:
+\begin{align*}
+s_2&=5+(8+\tfrac12x_2-\tfrac12s_1)-x_2 &&\why{substitute $x_1$}\\
+s_2&=(5+8)+(\tfrac12-1)x_2-\tfrac12s_1 &&\why{group terms}\\
+s_2&=13-\tfrac12x_2-\tfrac12s_1 &&\why{evaluate coefficients}\\
+s_3&=10-(8+\tfrac12x_2-\tfrac12s_1)-x_2 &&\why{substitute $x_1$}\\
+s_3&=10-8-\tfrac12x_2+\tfrac12s_1-x_2 &&\why{distribute minus sign}\\
+s_3&=(10-8)+(-\tfrac12-1)x_2+\tfrac12s_1 &&\why{group terms}\\
+s_3&=2-\tfrac32x_2+\tfrac12s_1 &&\why{evaluate coefficients}\\
+z&=(8+\tfrac12x_2-\tfrac12s_1)+x_2 &&\why{substitute $x_1$}\\
+z&=8+(\tfrac12+1)x_2-\tfrac12s_1 &&\why{group terms}\\
+z&=8+\tfrac32x_2-\tfrac12s_1 &&\why{evaluate coefficient}
+\end{align*}
+At $x_2=s_1=0$, the dictionary gives $(x_1,s_2,s_3)=(8,13,2)$ and $z=8$. Check in the original expressions:
+\begin{align*}
+2x_1-x_2&=2\cdot8-0 &&\why{substitute $(8,0)$}\\
+&=16-0 &&\why{multiply}\\
+&=16 &&\why{subtract zero}\\
+-x_1+x_2&=-8+0 &&\why{substitute $(8,0)$}\\
+&=-8 &&\why{add zero}\\
+x_1+x_2&=8+0 &&\why{substitute $(8,0)$}\\
+&=8 &&\why{add zero}
+\end{align*}
+These values respect the bounds $16$, $5$, $10$ and give slacks $(0,13,2)$.
+Since the reduced cost of $x_2$ is $3/2>0$, let $x_2$ enter. The ratios are
+\begin{align*}
+r_{s_2}&=13/(1/2) &&\why{minimum-ratio candidate}\\
+r_{s_2}&=26 &&\why{divide by $1/2$}\\
+r_{s_3}&=2/(3/2) &&\why{minimum-ratio candidate}\\
+r_{s_3}&=4/3 &&\why{divide by $3/2$}
+\end{align*}
+The $x_1$ row increases with $x_2$. Thus $s_3$ leaves.
+\begin{align*}
+s_3&=2-\tfrac32x_2+\tfrac12s_1 &&\why{leaving row}\\
+s_3+\tfrac32x_2&=2+\tfrac12s_1 &&\why{add $\tfrac32x_2$}\\
+\tfrac32x_2&=2+\tfrac12s_1-s_3 &&\why{subtract $s_3$}\\
+x_2&=\tfrac43+\tfrac13s_1-\tfrac23s_3 &&\why{multiply by $2/3$}
+\end{align*}
+\explain{Die $x_2$-Erhöhung ist nicht bis $26$ erlaubt: Schon bei $4/3$ wäre $s_3$ null. Der kleinere Quotient schützt alle Nebenbedingungen. Die Basisvariable $x_1$ steigt hier an und kann deshalb nicht zuerst negativ werden.}
+Substitution in the other rows gives
+\begin{align*}
+x_1&=8+\tfrac12(\tfrac43+\tfrac13s_1-\tfrac23s_3)-\tfrac12s_1 &&\why{substitute $x_2$}\\
+x_1&=8+\tfrac23+\tfrac16s_1-\tfrac13s_3-\tfrac12s_1 &&\why{distribute $1/2$}\\
+x_1&=(8+\tfrac23)+(\tfrac16-\tfrac12)s_1-\tfrac13s_3 &&\why{group terms}\\
+x_1&=\tfrac{26}3-\tfrac13s_1-\tfrac13s_3 &&\why{evaluate coefficients}\\
+s_2&=13-\tfrac12(\tfrac43+\tfrac13s_1-\tfrac23s_3)-\tfrac12s_1 &&\why{substitute $x_2$}\\
+s_2&=13-\tfrac23-\tfrac16s_1+\tfrac13s_3-\tfrac12s_1 &&\why{distribute $-1/2$}\\
+s_2&=(13-\tfrac23)+(-\tfrac16-\tfrac12)s_1+\tfrac13s_3 &&\why{group terms}\\
+s_2&=\tfrac{37}3-\tfrac23s_1+\tfrac13s_3 &&\why{evaluate coefficients}\\
+z&=8+\tfrac32(\tfrac43+\tfrac13s_1-\tfrac23s_3)-\tfrac12s_1 &&\why{substitute $x_2$}\\
+z&=8+2+\tfrac12s_1-s_3-\tfrac12s_1 &&\why{distribute $3/2$}\\
+z&=(8+2)+(\tfrac12-\tfrac12)s_1-s_3 &&\why{group terms}\\
+z&=10-s_3 &&\why{evaluate coefficients}
+\end{align*}
+\explain{Jetzt ist kein Zielfunktionskoeffizient positiv: $s_1$ hat Koeffizient null und $s_3$ hat Koeffizient $-1$. Die Basislösung ist optimal. Der Nullkoeffizient deutet auf weitere optimale Punkte hin; wir prüfen später, ob wirklich eine positive Bewegung möglich ist.}
+At $s_1=s_3=0$ the basis values are $(x_1,x_2,s_2)=(26/3,4/3,37/3)$. Check:
+\begin{align*}
+2x_1-x_2&=2\cdot\tfrac{26}3-\tfrac43 &&\why{substitute}\\
+&=\tfrac{52}3-\tfrac43 &&\why{multiply}\\
+&=\tfrac{48}3 &&\why{subtract numerators}\\
+&=16 &&\why{divide}\\
+-x_1+x_2&=-\tfrac{26}3+\tfrac43 &&\why{substitute}\\
+&=-\tfrac{22}3 &&\why{add numerators}\\
+x_1+x_2&=\tfrac{26}3+\tfrac43 &&\why{substitute}\\
+&=\tfrac{30}3 &&\why{add numerators}\\
+&=10 &&\why{divide}
+\end{align*}
+The second left-hand side is at most $5$, and both coordinates are positive. The dictionary bound $z=10-s_3\leq10$ certifies optimality.
+\[\boxed{x^{(A)}=(26/3,4/3),\qquad z^*=10.}\]
+
+\teil{2: Different first pivot}
+Start again from the initial dictionary, but let $x_2$ enter. The $s_1$ row increases, and the other ratios are
+\begin{align*}
+r_{s_2}&=5/1 &&\why{minimum-ratio candidate}\\
+r_{s_2}&=5 &&\why{divide}\\
+r_{s_3}&=10/1 &&\why{minimum-ratio candidate}\\
+r_{s_3}&=10 &&\why{divide}
+\end{align*}
+Thus $s_2$ leaves.
+\begin{align*}
+s_2&=5+x_1-x_2 &&\why{leaving row}\\
+s_2+x_2&=5+x_1 &&\why{add $x_2$}\\
+x_2&=5+x_1-s_2 &&\why{subtract $s_2$}\\
+s_1&=16-2x_1+(5+x_1-s_2) &&\why{substitute $x_2$}\\
+s_1&=(16+5)+(-2+1)x_1-s_2 &&\why{group terms}\\
+s_1&=21-x_1-s_2 &&\why{evaluate coefficients}\\
+s_3&=10-x_1-(5+x_1-s_2) &&\why{substitute $x_2$}\\
+s_3&=10-x_1-5-x_1+s_2 &&\why{distribute minus sign}\\
+s_3&=(10-5)+(-1-1)x_1+s_2 &&\why{group terms}\\
+s_3&=5-2x_1+s_2 &&\why{evaluate coefficients}\\
+z&=x_1+(5+x_1-s_2) &&\why{substitute $x_2$}\\
+z&=5+(1+1)x_1-s_2 &&\why{group terms}\\
+z&=5+2x_1-s_2 &&\why{evaluate coefficient}
+\end{align*}
+\explain{Dieser erste Pivot erreicht $(0,5)$ statt $(8,0)$. Die Zielfunktion verbessert sich noch durch Erhöhen von $x_1$. Die folgenden Schritte lösen wieder dieselbe Aufgabe, nur von einer anderen Ecke aus.}
+At $x_1=s_2=0$, we obtain $(x_2,s_1,s_3)=(5,21,5)$ and $z=5$. Check:
+\begin{align*}
+2x_1-x_2&=2\cdot0-5 &&\why{substitute $(0,5)$}\\
+&=0-5 &&\why{multiply}\\
+&=-5 &&\why{subtract}\\
+-x_1+x_2&=-0+5 &&\why{substitute $(0,5)$}\\
+&=5 &&\why{add}\\
+x_1+x_2&=0+5 &&\why{substitute $(0,5)$}\\
+&=5 &&\why{add}
+\end{align*}
+These values respect all bounds and give slacks $(21,0,5)$. Let $x_1$ enter; its reduced cost is $2$.
+\begin{align*}
+r_{s_1}&=21/1 &&\why{minimum-ratio candidate}\\
+r_{s_1}&=21 &&\why{divide}\\
+r_{s_3}&=5/2 &&\why{minimum-ratio candidate}\\
+r_{s_3}&=\tfrac52 &&\why{write exact fraction}
+\end{align*}
+The $x_2$ row increases, so $s_3$ leaves.
+\begin{align*}
+s_3&=5-2x_1+s_2 &&\why{leaving row}\\
+s_3+2x_1&=5+s_2 &&\why{add $2x_1$}\\
+2x_1&=5+s_2-s_3 &&\why{subtract $s_3$}\\
+x_1&=\tfrac52+\tfrac12s_2-\tfrac12s_3 &&\why{divide by $2$}\\
+x_2&=5+(\tfrac52+\tfrac12s_2-\tfrac12s_3)-s_2 &&\why{substitute $x_1$}\\
+x_2&=(5+\tfrac52)+(\tfrac12-1)s_2-\tfrac12s_3 &&\why{group terms}\\
+x_2&=\tfrac{15}2-\tfrac12s_2-\tfrac12s_3 &&\why{evaluate coefficients}\\
+s_1&=21-(\tfrac52+\tfrac12s_2-\tfrac12s_3)-s_2 &&\why{substitute $x_1$}\\
+s_1&=21-\tfrac52-\tfrac12s_2+\tfrac12s_3-s_2 &&\why{distribute minus sign}\\
+s_1&=(21-\tfrac52)+(-\tfrac12-1)s_2+\tfrac12s_3 &&\why{group terms}\\
+s_1&=\tfrac{37}2-\tfrac32s_2+\tfrac12s_3 &&\why{evaluate coefficients}\\
+z&=5+2(\tfrac52+\tfrac12s_2-\tfrac12s_3)-s_2 &&\why{substitute $x_1$}\\
+z&=5+5+s_2-s_3-s_2 &&\why{distribute $2$}\\
+z&=(5+5)+(1-1)s_2-s_3 &&\why{group terms}\\
+z&=10-s_3 &&\why{evaluate coefficients}
+\end{align*}
+\explain{Auch hier ist der maximale Wert $10$. Nun erhält man jedoch einen anderen Punkt. Zwei verschiedene zulässige Punkte mit demselben nachgewiesenen Maximalwert widerlegen die Eindeutigkeit. Alle Verbindungsstücke zwischen ihnen sind wegen der linearen Nebenbedingungen ebenfalls zulässig.}
+At $s_2=s_3=0$, we obtain $(x_1,x_2,s_1)=(5/2,15/2,37/2)$. Check:
+\begin{align*}
+2x_1-x_2&=2\cdot\tfrac52-\tfrac{15}2 &&\why{substitute}\\
+&=5-\tfrac{15}2 &&\why{multiply}\\
+&=-\tfrac52 &&\why{subtract}\\
+-x_1+x_2&=-\tfrac52+\tfrac{15}2 &&\why{substitute}\\
+&=\tfrac{10}2 &&\why{add numerators}\\
+&=5 &&\why{divide}\\
+x_1+x_2&=\tfrac52+\tfrac{15}2 &&\why{substitute}\\
+&=\tfrac{20}2 &&\why{add numerators}\\
+&=10 &&\why{divide}
+\end{align*}
+The first left-hand side is at most $16$, and both coordinates are positive. This optimum differs from $x^{(A)}$.
+\[\boxed{x^{(B)}=(5/2,15/2),\qquad z^*=10,\qquad x^{(A)}\ne x^{(B)}.}\]
+
+\teil{3: Graphical solution and nonuniqueness criterion}
+The boundary lines are obtained by rearranging the equalities:
+\begin{align*}
+2x_1-x_2&=16 &&\why{first boundary}\\
+-x_2&=16-2x_1 &&\why{subtract $2x_1$}\\
+x_2&=2x_1-16 &&\why{multiply by $-1$}\\
+-x_1+x_2&=5 &&\why{second boundary}\\
+x_2&=5+x_1 &&\why{add $x_1$}\\
+x_1+x_2&=10 &&\why{third boundary}\\
+x_2&=10-x_1 &&\why{subtract $x_1$}
+\end{align*}
+The third constraint bounds the objective by $10$. On its boundary, put $x_1=t$ and $x_2=10-t$. Then
+\begin{align*}
+2x_1-x_2&=2t-(10-t) &&\why{substitute}\\
+&=2t-10+t &&\why{distribute minus sign}\\
+&=3t-10 &&\why{collect $t$ terms}\\
+3t-10&\leq16 &&\why{first constraint}\\
+3t&\leq26 &&\why{add $10$}\\
+t&\leq\tfrac{26}3 &&\why{divide by $3$}\\
+-x_1+x_2&=-t+(10-t) &&\why{substitute}\\
+&=10-2t &&\why{collect $t$ terms}\\
+10-2t&\leq5 &&\why{second constraint}\\
+-2t&\leq-5 &&\why{subtract $10$}\\
+t&\geq\tfrac52 &&\why{divide by $-2$; reverse inequality}
+\end{align*}
+Nonnegativity also requires $0\leq t\leq10$; both endpoint bounds above lie in that interval. For every parameter in the indicated interval, a check of all slacks gives
+\begin{align*}
+s_1&=16-(3t-10) &&\why{use first left-hand side}\\
+s_1&=16-3t+10 &&\why{distribute minus sign}\\
+s_1&=26-3t &&\why{collect constants}\\
+s_1&\geq0 &&\why{$t\leq26/3$}\\
+s_2&=5-(10-2t) &&\why{use second left-hand side}\\
+s_2&=5-10+2t &&\why{distribute minus sign}\\
+s_2&=2t-5 &&\why{collect constants}\\
+s_2&\geq0 &&\why{$t\geq5/2$}\\
+s_3&=10-t-(10-t) &&\why{substitute in third slack}\\
+s_3&=10-t-10+t &&\why{distribute minus sign}\\
+s_3&=0 &&\why{cancel opposite terms}\\
+z&=t+(10-t) &&\why{substitute in objective}\\
+z&=10 &&\why{cancel $t$ terms}
+\end{align*}
+\explain{Die Zielfunktionsgeraden $x_1+x_2=k$ werden nach außen verschoben, bis $k=10$ erreicht ist. Dort liegt eine ganze Kante auf derselben Geraden. Die anderen beiden Nebenbedingungen schneiden die erlaubten Endpunkte dieser Kante aus.}
+\begin{center}
+% grafik-verlangt
+\begin{tikzpicture}[x=0.53cm,y=0.53cm]
+\fill[blue!10] (0,0)--(8,0)--(8.6667,1.3333)--(2.5,7.5)--(0,5)--cycle;
+\draw[->] (-0.5,0)--(11.3,0) node[right]{$x_1$};
+\draw[->] (0,-0.5)--(0,11.3) node[above]{$x_2$};
+\draw[gray] (0,5)--(6,11) node[above right]{$-x_1+x_2=5$};
+\draw[gray] (8,0)--(11,6) node[right]{$2x_1-x_2=16$};
+\draw[gray] (0,10)--(10,0);
+\draw[very thick,red] (2.5,7.5)--(8.6667,1.3333);
+\draw[thick] (0,0)--(8,0)--(8.6667,1.3333)--(2.5,7.5)--(0,5)--cycle;
+\fill (2.5,7.5) circle(2.5pt) node[above right]{$B=(5/2,15/2)$};
+\fill (8.6667,1.3333) circle(2.5pt) node[right]{$A=(26/3,4/3)$};
+\node[red,rotate=-45] at (6,5.2) {$x_1+x_2=10$};
+\node at (3,2) {feasible region};
+\foreach \k in {2,4,6,8,10}{\draw (\k,0.1)--(\k,-0.1) node[below]{\small\k};\draw (0.1,\k)--(-0.1,\k) node[left]{\small\k};}
+\end{tikzpicture}
+\end{center}
+\[\boxed{X^*=\{(t,10-t):5/2\leq t\leq26/3\},\qquad z^*=10.}\]
+
+\textbf{General criterion.} At a known optimal solution $x^*$ of $\max\{c^{\mathsf T}x:Ax\leq b,\ x\geq0\}$, nonuniqueness is equivalent to the existence of $d\ne0$ and $\varepsilon>0$ such that
+\[
+ A(x^*+\varepsilon d)\leq b,\qquad x^*+\varepsilon d\geq0,\qquad c^{\mathsf T}d=0.
+\]
+For sufficiency, put $y=x^*+\varepsilon d$. The displayed conditions make $y$ feasible and distinct from $x^*$. Moreover,
+\begin{align*}
+c^{\mathsf T}y&=c^{\mathsf T}(x^*+\varepsilon d) &&\why{definition of $y$}\\
+&=c^{\mathsf T}x^*+\varepsilon c^{\mathsf T}d &&\why{linearity}\\
+&=c^{\mathsf T}x^*+\varepsilon\cdot0 &&\why{zero objective change}\\
+&=c^{\mathsf T}x^* &&\why{evaluate}
+\end{align*}
+For necessity, let $y\ne x^*$ be another optimum. Choose $d=y-x^*$ and $\varepsilon=1$. Then $x^*+d=y$ is feasible and
+\begin{align*}
+c^{\mathsf T}d&=c^{\mathsf T}(y-x^*) &&\why{definition of $d$}\\
+&=c^{\mathsf T}y-c^{\mathsf T}x^* &&\why{linearity}\\
+&=c^{\mathsf T}x^*-c^{\mathsf T}x^* &&\why{equal optimal values}\\
+&=0 &&\why{subtract}
+\end{align*}
+This proves both directions. $\square$
+
+In an optimal simplex dictionary, a nonbasic variable with zero reduced cost and a \emph{positive feasible step} gives a different optimum. In a nondegenerate optimal basis, all basic values are positive, so every eligible ratio is positive; any zero reduced cost therefore permits a positive step (possibly an unbounded zero-cost ray). With degeneracy, a zero reduced cost alone is not sufficient; a zero-length pivot may only change the basis, not the point.
+
+For the final dictionary of part (1), keep $s_3=0$ and increase $s_1=\delta$:
+\begin{align*}
+x_1&=\tfrac{26}3-\tfrac13\delta-\tfrac13\cdot0 &&\why{substitute $s_1=\delta$, $s_3=0$}\\
+x_1&=\tfrac{26}3-\tfrac13\delta &&\why{remove zero term}\\
+x_2&=\tfrac43+\tfrac13\delta-\tfrac23\cdot0 &&\why{substitute in $x_2$ row}\\
+x_2&=\tfrac43+\tfrac13\delta &&\why{remove zero term}\\
+s_2&=\tfrac{37}3-\tfrac23\delta+\tfrac13\cdot0 &&\why{substitute in $s_2$ row}\\
+s_2&=\tfrac{37}3-\tfrac23\delta &&\why{remove zero term}\\
+z&=10-0 &&\why{substitute $s_3=0$}\\
+z&=10 &&\why{subtract zero}
+\end{align*}
+The limiting positive step is
+\begin{align*}
+r_1&=\frac{26/3}{1/3} &&\why{$x_1$ row}\\
+r_1&=26 &&\why{divide by $1/3$}\\
+r_2&=\frac{37/3}{2/3} &&\why{$s_2$ row}\\
+r_2&=37/2 &&\why{divide by $2/3$}\\
+\delta_{\max}&=\min\{26,37/2\} &&\why{minimum-ratio test}\\
+\delta_{\max}&=37/2 &&\why{choose smaller ratio}\\
+\delta_{\max}&>0 &&\why{positive numerator and denominator}
+\end{align*}
+At this endpoint,
+\begin{align*}
+x_1&=\tfrac{26}3-\tfrac13\cdot\tfrac{37}2 &&\why{substitute $\delta=37/2$}\\
+&=\tfrac{26}3-\tfrac{37}6 &&\why{multiply}\\
+&=\tfrac{52-37}6 &&\why{common denominator}\\
+&=\tfrac{15}6 &&\why{subtract numerators}\\
+&=\tfrac52 &&\why{reduce fraction}\\
+x_2&=\tfrac43+\tfrac13\cdot\tfrac{37}2 &&\why{substitute $\delta=37/2$}\\
+&=\tfrac43+\tfrac{37}6 &&\why{multiply}\\
+&=\tfrac{8+37}6 &&\why{common denominator}\\
+&=\tfrac{45}6 &&\why{add numerators}\\
+&=\tfrac{15}2 &&\why{reduce fraction}
+\end{align*}
+This checks that the zero-cost movement reaches $x^{(B)}$.
+\explain{Ein Koeffizient null heißt: Die Zielfunktion ändert sich bei dieser Bewegung nicht. Es muss aber tatsächlich ein anderer zulässiger Punkt erreichbar sein. Wenn schon ein Quotient null ist, kann ein Pivot dieselbe Ecke mit einer anderen Basis darstellen. Darum gehört die positive Schrittlänge unbedingt zum einfachen Dictionary-Kriterium.}
+\[\boxed{\text{A feasible nonzero zero-cost direction certifies multiple optima.}}\]
+
+\aufgabe{Exercise 5.2: Zero right-hand side}
+\angabe{For $\max\{c^{\mathsf T}x:Ax\leq0,\ x\geq0\}$, prove that either $x=0$ is optimal or the LP is unbounded.}
+\begin{align*}
+A0&=0 &&\why{matrix-vector multiplication}\\
+c^{\mathsf T}0&=0 &&\why{zero vector}
+\end{align*}
+Thus $x=0$ is feasible and has objective value zero.
+
+\textbf{Case 1.} Every feasible $x$ satisfies $c^{\mathsf T}x\leq0$. No feasible point improves on the value zero at $x=0$. Hence $x=0$ is optimal by the definition of a maximum.
+
+\textbf{Case 2.} There exists a feasible $y$ with $c^{\mathsf T}y>0$. For every $t\geq0$, put $x(t)=ty$. Then
+\begin{align*}
+Ax(t)&=A(ty) &&\why{definition of $x(t)$}\\
+&=tAy &&\why{linearity}\\
+tAy&\leq0 &&\why{$Ay\leq0$ and $t\geq0$}\\
+x(t)&\geq0 &&\why{$y\geq0$ and $t\geq0$}\\
+c^{\mathsf T}x(t)&=c^{\mathsf T}(ty) &&\why{definition of $x(t)$}\\
+&=t(c^{\mathsf T}y) &&\why{linearity}
+\end{align*}
+For any prescribed $M>0$, choose $t=(M+1)/(c^{\mathsf T}y)>0$. The objective check is
+\begin{align*}
+c^{\mathsf T}x(t)&=\frac{M+1}{c^{\mathsf T}y}(c^{\mathsf T}y) &&\why{substitute $t$}\\
+&=M+1 &&\why{cancel positive denominator}\\
+M+1&>M &&\why{$1>0$}
+\end{align*}
+Thus the objective is unbounded above. The two cases exhaust all feasible objective values. $\square$
+\explain{Die zulässige Menge ist ein \textbf{Kegel}: Jeden zulässigen Punkt darf man mit einer nichtnegativen Zahl strecken. Das funktioniert, weil rechts überall null steht. Gibt es auch nur einen Punkt mit positivem Gewinn, lässt sich dieser Gewinn durch Strecken beliebig groß machen. Gibt es keinen, ist der Ursprung mit Gewinn null bereits optimal.}
+\[\boxed{\text{Either }x=0\text{ is optimal, or the LP is unbounded above.}}\]
+
+\aufgabe{Exercise 5.3: Programming}
+\angabe{Complete these functions from \texttt{Exercise\_05.py}:}
+\begin{itemize}
+\item \texttt{choose\_entering\_variable\_index}
+\item \texttt{choose\_leaving\_variable\_index}
+\end{itemize}
+\angabe{Test both using \texttt{initial\_simplex\_dictionary} and Example 2.2. Include all three functions and the test run in \texttt{LASTNAME\_sheet\_NUMBER.py}; submit it with the PDF using the same naming scheme.}
+\textbf{Implementation.} All three completed functions and the executable example are in \texttt{LASTNAME\_\allowbreak sheet\_\allowbreak 05.py}. The original skeleton is retained in \texttt{Angabe/Exercise\_\allowbreak 05.py}. Variable IDs are one-based; NumPy array positions are zero-based. The dictionary convention is
+\[
+x_B=\bar b-\bar A x_N,\qquad z=\bar z+\bar c_N^{\mathsf T}x_N.
+\]
+The initializer takes the inequality-form arrays $A,b,c$, adds the slack basis implicitly, and requires $b\geq0$. It stores \texttt{B}, \texttt{N}, \texttt{A\_\allowbreak bar}, \texttt{b\_\allowbreak bar}, \texttt{c\_\allowbreak bar\_\allowbreak N}, and \texttt{z\_\allowbreak bar}. The entering function returns the ID with the largest reduced cost above $10^{-9}$, or \texttt{None} if no such cost exists. The leaving function filters strictly positive entries in the selected column, computes the eligible ratios, and returns the basic-variable ID at the minimum. It returns \texttt{None} if no row limits the chosen improving variable. Ties use the first position in the supplied lists, as in the skeleton; this is not an anti-cycling implementation.
+\explain{Die Eintrittsfunktion arbeitet in drei Schritten: \texttt{c\_\allowbreak bar\_\allowbreak N} und \texttt{N} lesen, mit \texttt{np.any} prüfen, ob ein Koeffizient größer als die Toleranz ist, und mit \texttt{np.argmax} die Position des größten Koeffizienten finden. Erst \texttt{N[max\_\allowbreak idx]} liefert die Variablenkennung. Position $2$ bedeutet in der Anfangsliste also Variable $x_3$, nicht $x_2$.}
+\explain{Die Austrittsfunktion liest die vier Dictionary-Teile. \texttt{N.index} übersetzt die Eintrittskennung in eine Spaltenposition. \texttt{A\_\allowbreak bar[:, j\_\allowbreak idx]} liest diese Spalte. \texttt{np.where} behält nur positive Einträge; bei leerer Liste gibt es keine obere Schrittgrenze. Sonst wird nur für die erlaubten Zeilen dividiert. \texttt{argmin} liefert eine Position in der \emph{gefilterten} Liste; \texttt{valid\_\allowbreak rows[min\_\allowbreak ratio\_\allowbreak idx]} übersetzt sie zurück in die Matrixzeile, und \texttt{B[row\_\allowbreak idx]} liefert die Kennung der Austrittsvariable. Eine Quote null muss erlaubt bleiben: Sie bedeutet einen entarteten Pivot.}
+
+\textbf{Example 2.2} (Lecture 4, p.1; recalled in Lecture 5, p.2):
+\[
+A=\begin{pmatrix}2&3&0\\1&0&2\\1&2&1\end{pmatrix},\quad
+b=\begin{pmatrix}10\\8\\6\end{pmatrix},\quad
+c=\begin{pmatrix}-1\\2\\6\end{pmatrix}.
+\]
+The initializer yields
+\[
+B=(4,5,6),\quad N=(1,2,3),\quad
+\bar A=A,\quad \bar b=b,\quad\bar c_N=c,\quad\bar z=0.
+\]
+Its dictionary is
+\begin{align*}
+x_4&=10-2x_1-3x_2 &&\why{first constraint and slack}\\
+x_5&=8-x_1-2x_3 &&\why{second constraint and slack}\\
+x_6&=6-x_1-2x_2-x_3 &&\why{third constraint and slack}\\
+z&=-x_1+2x_2+6x_3 &&\why{objective}
+\end{align*}
+The largest positive reduced cost is $6$, so $x_3$ enters. Row $x_4$ has coefficient zero in this column and is excluded. For the remaining rows:
+\begin{align*}
+r_{x_5}&=8/2 &&\why{positive coefficient $2$}\\
+r_{x_5}&=4 &&\why{divide}\\
+r_{x_6}&=6/1 &&\why{positive coefficient $1$}\\
+r_{x_6}&=6 &&\why{divide}
+\end{align*}
+Thus $x_5$ leaves and the step is $4$. A feasibility and objective check at $x=(0,0,4)$ gives
+\begin{align*}
+x_4&=10-2\cdot0-3\cdot0 &&\why{substitute}\\
+x_4&=10-0-0 &&\why{multiply}\\
+x_4&=10 &&\why{subtract zeros}\\
+x_5&=8-0-2\cdot4 &&\why{substitute}\\
+x_5&=8-0-8 &&\why{multiply}\\
+x_5&=8-8 &&\why{subtract zero}\\
+x_5&=0 &&\why{subtract}\\
+x_6&=6-0-2\cdot0-4 &&\why{substitute}\\
+x_6&=6-0-0-4 &&\why{multiply}\\
+x_6&=6-4 &&\why{subtract zeros}\\
+x_6&=2 &&\why{subtract}\\
+z&=-0+2\cdot0+6\cdot4 &&\why{substitute}\\
+z&=0+0+24 &&\why{multiply}\\
+z&=24 &&\why{add zeros}
+\end{align*}
+\explain{Der Test baut das Dictionary aus den drei Arrays auf und ruft danach beide Auswahlfunktionen auf. \texttt{assert} prüft automatisch die Kennungen $3$ und $5$. Die $x_4$-Zeile darf nicht in den Quotiententest gelangen, weil dort eine Division durch null entstünde. Der Testpunkt zeigt zusätzlich, dass bei Schrittweite $4$ wirklich nur $x_5$ zuerst null wird. Der Dateiblock unter \texttt{if \_\_name\_\_ == '\_\_main\_\_'} startet diesen Test nur beim direkten Ausführen, nicht beim Importieren durch \texttt{checks.py}.}
+\textbf{Reproduction.} With NumPy installed, run
+\begin{lstlisting}
+python LASTNAME_sheet_05.py
+\end{lstlisting}
+The example reports entering variable \texttt{x3} and leaving variable \texttt{x5}. The additional \texttt{checks.py} verifies the exact simplex dictionaries, the optimal edge, an independent LP optimum, and programming edge cases. Replace \texttt{LASTNAME} with the submitting student's surname when naming the Python file and the submission PDF.
+\explain{Im Initialisierer wandelt \texttt{np.asarray} Eingaben in Zahlenarrays um. Die Formprüfungen sichern eine Matrix $A$, einen Vektor $b$ mit einer Zahl pro Zeile und einen Vektor $c$ mit einer Zahl pro ursprünglicher Variable. Endlichkeitsprüfungen lehnen NaN und Unendlich ab. Negative rechte Seiten werden abgelehnt, weil die Schlupfbasis dann unzulässig wäre. \texttt{range} erstellt die Listen der ursprünglichen und der Schlupfvariablen. \texttt{copy()} verhindert, dass Änderungen im Dictionary die Eingabearrays verändern. Die Toleranz ist eine Näherung für Fließkommazahlen, keine exakte mathematische Optimalitätsaussage.}
+\[\boxed{\text{Example 2.2: entering }x_3,\quad\text{leaving }x_5,\quad\theta=4.}\]
+\end{document}
