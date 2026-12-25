@@ -1,0 +1,289 @@
+% One source, two output modes; based on solve-and-explain/templates/blatt.tex.
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem,xcolor,booktabs,tikz}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\allowdisplaybreaks
+\providecommand{\explainmode}{0}
+\newif\ifexplain\ifnum\explainmode=1 \explaintrue\fi
+\newcommand{\blatttitel}[2]{\begin{center}{\Large\bfseries #1}\\[2pt]#2\end{center}}
+\newcommand{\aufgabe}[1]{\section*{#1}}
+\newcommand{\angabe}[1]{\textit{#1}\par\smallskip}
+\newcommand{\teil}[1]{\subsection*{(#1)}}
+\newcommand{\why}[1]{\text{\small\color{black!65}#1}}
+\newtcolorbox{erklbox}{colback=blue!4,colframe=blue!40,breakable,boxrule=0.5pt,fonttitle=\bfseries\small,title={Erklärung}}
+\newcommand{\explain}[1]{\ifexplain\begin{erklbox}#1\end{erklbox}\fi}
+\newcommand{\explainfig}[1]{\ifexplain\begin{center}#1\end{center}\fi}
+\tikzset{prod/.style={circle,draw,fill=violet!25,minimum size=7mm,inner sep=0pt,font=\small},
+         supp/.style={circle,draw,fill=green!25,minimum size=7mm,inner sep=0pt,font=\small}}
+\begin{document}
+\blatttitel{Exercise sheet 11 -- \ifexplain Explanation\else Solution\fi}{Linear Optimization (311.160), WS 2026/27}
+\explain{Es geht um das \textbf{Transportproblem} und um die Struktur seiner \textbf{Transportmatrix} $A$. Diese Matrix ist die Knoten-Kanten-Inzidenzmatrix eines vollständig bipartiten Graphen: Zeilen sind Produzenten und Konsumenten, Spalten sind Kanten, jede Spalte hat genau zwei Einsen. Der rote Faden des Blatts: Spalten, deren Kanten keinen Zyklus enthalten, sind linear unabhängig (Theorem 4.6), deshalb ist $\operatorname{rank}(A)=m+n-1$ (Lemma 4.5) und deshalb hat eine zulässige Basislösung immer die Form eines Spannbaums.}
+
+\aufgabe{Classroom task 11.1}
+\angabe{Given a set of nodes $S=\{s_1,s_2,s_3\}$, find a nonempty set of nodes $P$, disjoint from $S$, such that the complete bipartite graph with parts $P$ and $S$ is a spanning tree on $P\cup S$.}
+\explain{Gesucht ist die Knotenzahl auf der linken Seite. Ein Baum auf $|P|+3$ Knoten hat genau $|P|+3-1$ Kanten; der vollständige bipartite Graph hat aber $|P|\cdot 3$ Kanten. Beides muss gleich sein — daraus folgt die Knotenzahl zwingend.}
+
+A spanning tree on $P\cup S$ has exactly $|P|+|S|-1$ edges (every tree on $N$ nodes has $N-1$ edges).
+The complete bipartite graph on the parts $P$ and $S$ has exactly $|P|\cdot|S|$ edges (one for each pair).
+The two numbers must be equal:
+\begin{align*}
+|P|\cdot|S| &= |P|+|S|-1 && \why{tree has $|P|+|S|-1$ edges}
+\end{align*}
+\explain{Ab hier ist es reine Gleichungsrechnung. Wir setzen $|S|=3$ ein und lösen nach $|P|$ auf.}
+\begin{align*}
+|P|\cdot 3 &= |P|+2 && \why{einsetzen: $|S|=3$, $3-1=2$}\\
+3|P| &= |P|+2 && \why{$|P|\cdot 3=3|P|$}\\
+3|P|-|P| &= 2 && \why{$|\,-\,|P|$}\\
+2|P| &= 2 && \why{$3|P|-|P|=2|P|$}\\
+|P| &= 1 && \why{$|\,:2$}
+\end{align*}
+$P$ contains exactly one node, say $P=\{p_1\}$.
+The graph is the star $K_{1,3}$ with centre $p_1$: it has $4$ nodes and $3$ edges.
+It is connected, because every $s_j$ is adjacent to $p_1$.
+It has $3=4-1$ edges, so it is a tree, and it spans $P\cup S$.
+\begin{center}
+% grafik-verlangt
+\begin{tikzpicture}[scale=0.9]
+\node[prod] (p1) at (0,1) {$p_1$};\node[supp] (s1) at (3,2) {$s_1$};
+\node[supp] (s2) at (3,1) {$s_2$};
+\node[supp] (s3) at (3,0) {$s_3$};
+\draw (p1)--(s1); \draw (p1)--(s2); \draw (p1)--(s3);
+\end{tikzpicture}
+\end{center}
+\explain{Gewählt ist $P=\{p_1\}$; der Graph ist ein Stern mit $p_1$ in der Mitte. Genau dieser Stern ist der einzige mögliche Fall: Bei $|P|\ge 2$ hätte der vollständige bipartite Graph mehr Kanten als ein Baum auf denselben Knoten haben darf, also immer einen Zyklus.}
+\[
+\boxed{P=\{p_1\},\ \text{the complete bipartite graph } K_{1,3} \text{ is a spanning tree on } \{p_1,s_1,s_2,s_3\}}
+\]
+
+\aufgabe{Exercise 11.1 (On Theorem 4.6)}
+\angabe{Consider the sets of producers $P=\{p_1,p_2,p_3\}$ and suppliers $S=\{s_1,s_2\}$. State the transportation matrix $A$. Consider the two subgraphs of the transportation graph: a) the path $p_1-s_1-p_2-s_2-p_3$ with no cycle, b) the same path together with the edge $(p_1,s_2)$, which closes the cycle $p_1-s_1-p_2-s_2-p_1$. Select the corresponding columns of $A$ and show that 1.\ for a), the columns are linearly independent, 2.\ for b), the columns are linearly dependent; in the proof of Theorem 4.6, suitable coefficients for a nontrivial linear combination can be found.}
+\explain{Die Transportmatrix hat eine Zeile je Produzent und je Konsument und eine Spalte je Kante $(p_i,s_j)$; die Spalte hat eine $1$ in Zeile $p_i$ und eine $1$ in Zeile $s_j$, sonst Nullen. Wir schreiben die Matrix vollständig hin und lesen daraus die Spalten der beiden Kantenmengen ab.}
+
+The rows are $p_1,p_2,p_3,s_1,s_2$, the columns are $x_{11},x_{12},x_{21},x_{22},x_{31},x_{32}$:
+\[
+A=\begin{array}{c|cccccc}
+ & x_{11} & x_{12} & x_{21} & x_{22} & x_{31} & x_{32}\\ \hline
+p_1 & 1&1&0&0&0&0\\
+p_2 & 0&0&1&1&0&0\\
+p_3 & 0&0&0&0&1&1\\ \hline
+s_1 & 1&0&1&0&1&0\\
+s_2 & 0&1&0&1&0&1
+\end{array}
+\]
+The columns of the edges are therefore
+\[
+a_{11}=\begin{pmatrix}1\\0\\0\\1\\0\end{pmatrix},\quad
+a_{12}=\begin{pmatrix}1\\0\\0\\0\\1\end{pmatrix},\quad
+a_{21}=\begin{pmatrix}0\\1\\0\\1\\0\end{pmatrix},\quad
+a_{22}=\begin{pmatrix}0\\1\\0\\0\\1\end{pmatrix},\quad
+a_{32}=\begin{pmatrix}0\\0\\1\\0\\1\end{pmatrix}.
+\]
+\explain{Das sind die fünf Spalten von $A$, die zu den Kanten der beiden Teilaufgaben gehören, als Spaltenvektoren geschrieben. Die Spalte $a_{31}$ gehört zu keiner der beiden Kantenmengen und bleibt deshalb außen vor.}
+
+\teil{1}
+Subgraph a) has the edges $(p_1,s_1),(p_2,s_1),(p_2,s_2),(p_3,s_2)$.
+\begin{center}
+% grafik-verlangt
+\begin{tikzpicture}[scale=0.9]
+\node[prod] (p1) at (0,2) {$p_1$};
+\node[prod] (p2) at (0,1) {$p_2$};
+\node[prod] (p3) at (0,0) {$p_3$};
+\node[supp] (s1) at (3,1.5) {$s_1$};
+\node[supp] (s2) at (3,0.5) {$s_2$};
+\draw (p1)--(s1); \draw (p2)--(s1); \draw (p2)--(s2); \draw (p3)--(s2);
+\end{tikzpicture}
+\end{center}
+\explain{Das ist der Pfad $p_1-s_1-p_2-s_2-p_3$. Wir nehmen an, eine Linearkombination dieser vier Spalten sei der Nullvektor, und zeigen, dass dann alle Koeffizienten null sind.}
+
+Let $\lambda_{11},\lambda_{21},\lambda_{22},\lambda_{32}\in\mathbb{R}$ with
+\begin{align*}
+\lambda_{11}a_{11}+\lambda_{21}a_{21}+\lambda_{22}a_{22}+\lambda_{32}a_{32} &= 0 && \why{Ansatz}
+\end{align*}
+\explain{Das ist ein Gleichungssystem mit fünf Zeilen: eine je Produzent und je Konsument. Wir benutzen zuerst die Zeilen, in denen nur eine einzige unbekannte Größe steht.}
+Written out row by row, this system is
+\[
+\begin{array}{rcl}
+p_1:\ \lambda_{11} &=& 0\\
+p_2:\ \lambda_{21}+\lambda_{22} &=& 0\\
+p_3:\ \lambda_{32} &=& 0\\
+s_1:\ \lambda_{11}+\lambda_{21} &=& 0\\
+s_2:\ \lambda_{22}+\lambda_{32} &=& 0
+\end{array}
+\]
+Row $p_1$ contains only $a_{11}$, row $p_3$ only $a_{32}$:
+\begin{align*}
+\lambda_{11} &= 0 && \why{row $p_1$: only $a_{11}$ has a $1$}\\
+\lambda_{32} &= 0 && \why{row $p_3$: only $a_{32}$ has a $1$}\\
+\lambda_{11}+\lambda_{21} &= 0 && \why{row $s_1$}\\
+0+\lambda_{21} &= 0 && \why{einsetzen: $\lambda_{11}=0$}\\
+\lambda_{21} &= 0 && \why{$0+\lambda_{21}=\lambda_{21}$}\\
+\lambda_{22}+\lambda_{32} &= 0 && \why{row $s_2$}\\
+\lambda_{22}+0 &= 0 && \why{einsetzen: $\lambda_{32}=0$}\\
+\lambda_{22} &= 0 && \why{$\lambda_{22}+0=\lambda_{22}$}\\
+\lambda_{21}+\lambda_{22} &= 0 && \why{row $p_2$}\\
+0+0 &= 0 && \why{einsetzen: $\lambda_{21}=0$, $\lambda_{22}=0$}
+\end{align*}
+Every coefficient vanishes, and the last row confirms that row $p_2$ is satisfied.
+So the four columns are linearly independent.
+\explain{Die Reihenfolge ist entscheidend: erst die Zeilen mit einer einzigen Unbekannten, dann die Zeilen, in denen die bereits bekannten Nullen die Rechnung auf eine Unbekannte verkürzen. Genau diese Reihenfolge ist im Beweis von Lemma 4.5 der Blatt-Kniff; man arbeitet sich von den Blättern des Baums nach innen.}
+\[
+\boxed{\text{the columns } a_{11},a_{21},a_{22},a_{32} \text{ are linearly independent}}
+\]
+
+\teil{2}
+Subgraph b) has the five edges $(p_1,s_1),(p_1,s_2),(p_2,s_1),(p_2,s_2),(p_3,s_2)$.
+\begin{center}
+% grafik-verlangt
+\begin{tikzpicture}[scale=0.9]
+\node[prod] (p1) at (0,2) {$p_1$};
+\node[prod] (p2) at (0,1) {$p_2$};
+\node[prod] (p3) at (0,0) {$p_3$};
+\node[supp] (s1) at (3,1.5) {$s_1$};
+\node[supp] (s2) at (3,0.5) {$s_2$};
+\draw (p1)--(s1); \draw (p2)--(s1); \draw (p2)--(s2); \draw (p3)--(s2);
+\draw (p1)--(s2);
+\end{tikzpicture}
+\end{center}
+\explain{Hier ist die Kante $(p_1,s_2)$ zusätzlich da; die vier Kanten des Vierecks $p_1-s_1-p_2-s_2-p_1$ bilden einen Zyklus. Im Beweis von Theorem 4.6 bekommen die Kanten eines Zyklus abwechselnd die Koeffizienten $+1$ und $-1$, hier also $a_{11}=+1$, $a_{12}=-1$, $a_{21}=-1$, $a_{22}=+1$. Die Kante $a_{32}$ hängt nur außen dran und bekommt $0$.}
+
+We claim
+\begin{align*}
+1\cdot a_{11}+(-1)\cdot a_{12}+(-1)\cdot a_{21}+1\cdot a_{22}+0\cdot a_{32} &= 0.
+\end{align*}
+Row by row:
+\begin{align*}
+&\text{row } p_1:\ 1-1-0+0+0 = 0 && \why{$1-1=0$, $0+0+0=0$}\\
+&\text{row } p_2:\ 0-0-1+1+0 = 0 && \why{$0-0=0$, $-1+1=0$}\\
+&\text{row } p_3:\ 0-0-0+0+0 = 0 && \why{$0+0+0=0$}\\
+&\text{row } s_1:\ 1-0-1+0+0 = 0 && \why{$1-1=0$, $0+0=0$}\\
+&\text{row } s_2:\ 0-1-0+1+0 = 0 && \why{$-1+1=0$, $0+0=0$}
+\end{align*}
+The coefficient vector is $(1,-1,-1,1,0)^{\mathsf T}$, which is not the zero vector.
+Hence the five columns are linearly dependent.
+\explain{Wo der Zyklus läuft, heben sich die Einsen paarweise auf: In jeder Produzentenzeile steht eine $+1$ und eine $-1$, in jeder Konsumentenzeile ebenso. Die angehängte Kante $(p_3,s_2)$ berührt den Zyklus nur in $s_2$, deshalb bleibt ihr Koeffizient $0$ — sonst würde die Zeile $p_3$ nicht mehr stimmen.}
+\[
+\boxed{a_{11}-a_{12}-a_{21}+a_{22}=0,\ \text{so the columns of b) are linearly dependent}}
+\]
+
+\aufgabe{Exercise 11.2 (Proving Lemma 4.5)}
+\angabe{Prove Lemma 4.5: Let $A$ be the transportation matrix of a transportation problem with $m$ producers and $n$ consumers. Then $\operatorname{rank}(A)=m+n-1$; after deleting any redundant row, the resulting matrix has full row rank. Use two steps: 1.\ show that the rows of $A$ are linearly dependent and deduce $\operatorname{rank}(A)\le m+n-1$, 2.\ select $m+n-1$ columns and prove that they are linearly independent, e.g.\ via a spanning tree, and conclude $\operatorname{rank}(A)=m+n-1$.}
+\explain{Die Matrix ist $(m+n)\times mn$: Zeilen $p_1,\dots,p_m,s_1,\dots,s_n$, Spalten $x_{ij}$. Jede Spalte hat genau zwei Einsen, nämlich in $p_i$ und in $s_j$. Daraus folgt sofort eine Zeilenabhängigkeit — das ist die obere Schranke. Die untere Schranke liefert ein geschickt gewählter Spannbaum.}
+
+\teil{1}
+In the column of the edge $(p_i,s_j)$ there is a $1$ in row $p_i$ and a $1$ in row $s_j$; all other entries of that column are $0$.
+Let $r_i$ be the row belonging to $p_i$ and $c_j$ the row belonging to $s_j$.
+So every column contributes $1$ to the sum of all $r_i$ and $1$ to the sum of all $c_j$:
+\begin{align*}
+\sum r_i &= \sum c_j && \why{column $x_{ij}$ contributes $1$ on both sides}\\
+\sum r_i-\sum c_j &= 0 && \why{$|\,-\sum c_j$}
+\end{align*}
+The vector of coefficients is $(1,\dots,1,-1,\dots,-1)$, and it is not the zero vector.
+Hence the $m+n$ rows of $A$ are linearly dependent.
+\explain{Summieren wir die Produzentenzeilen, erhalten wir in jeder Spalte eine $1$; summieren wir die Konsumentenzeilen, erhalten wir ebenfalls in jeder Spalte eine $1$. Beide Summen sind also der Einsvektor, ihre Differenz ist der Nullvektor. Die Koeffizienten $1$ und $-1$ sind nicht alle null, das ist genau Zeilenabhängigkeit.}
+
+At most $m+n-1$ rows can be linearly independent:
+\begin{align*}
+\operatorname{rank}(A) &\le (m+n)-1 && \why{one row is a combination of the others}\\
+\operatorname{rank}(A) &\le m+n-1 && \why{$(m+n)-1=m+n-1$}
+\end{align*}
+\explain{Der Rang ist die maximale Zahl linear unabhängiger Zeilen. Sind die $m+n$ Zeilen abhängig, bleibt höchstens $m+n-1$ übrig.}
+
+\teil{2}
+Choose the $n$ edges $(p_1,s_1),\dots,(p_1,s_n)$ and the $m-1$ edges $(p_2,s_1),\dots,(p_m,s_1)$ and let $J$ be the set of the corresponding columns.
+\explain{Das ist ein Stern um $p_1$: $p_1$ hängt an jedem Konsumenten, jeder weitere Produzent an $s_1$. So ein Stern ist ein Baum, und er hat genau $n+(m-1)=m+n-1$ Kanten.}
+
+The graph is connected: every $s_j$ is adjacent to $p_1$, and every $p_i$ with $i\ge2$ is adjacent to $s_1$, so any two nodes are joined by a path through $p_1$ or $s_1$.
+It has $m+n$ nodes and $m+n-1$ edges, hence it is a spanning tree.
+\explain{Ein zusammenhängender Graph mit $N$ Knoten und $N-1$ Kanten ist ein Baum. Der Stern erfüllt beides, also ist er ein Spannbaum — und damit sind es genau die Kanten, deren Spalten nach Theorem 4.6 unabhängig sind. Wir zeigen das noch direkt, ohne das Theorem zu benutzen.}
+
+Let $I=\{2,\dots,m\}$, $J_0=\{2,\dots,n\}$ and let $\lambda_{ij}$ be real numbers with
+\begin{align*}
+\sum_{(i,j)\in J}\lambda_{ij}a_{ij} &= 0 && \why{Ansatz}
+\end{align*}
+\explain{Wir zeigen, dass alle diese Koeffizienten null sein müssen. Dazu lesen wir das System zeilenweise und beginnen wieder bei den Zeilen mit einer einzigen Unbekannten: Bei $j\ge2$ steht in Zeile $s_j$ nur die Spalte $a_{1j}$, bei $i\ge2$ steht in Zeile $p_i$ nur die Spalte $a_{i1}$.}
+
+For $j\in J_0$ the row $s_j$ contains a $1$ in column $a_{1j}$ and a $0$ in every other column of $J$:
+\begin{align*}
+\lambda_{1j} &= 0 && \why{row $s_j$, $j\in J_0$: only $a_{1j}$ has a $1$}
+\end{align*}
+For $i\in I$ the row $p_i$ contains a $1$ in column $a_{i1}$ and a $0$ in every other column of $J$:
+\begin{align*}
+\lambda_{i1} &= 0 && \why{row $p_i$, $i\in I$: only $a_{i1}$ has a $1$}
+\end{align*}
+\explain{Bis hier sind schon $n-1$ Koeffizienten $\lambda_{12},\dots,\lambda_{1n}$ und $m-1$ Koeffizienten $\lambda_{21},\dots,\lambda_{m1}$ als null erkannt. Übrig bleibt allein $\lambda_{11}$.}
+
+What is left in row $s_1$ is
+\begin{align*}
+\lambda_{11}+\sum_{i\in I}\lambda_{i1} &= 0 && \why{row $s_1$: exactly these columns have a $1$ there}\\
+\lambda_{11}+0 &= 0 && \why{einsetzen: $\lambda_{i1}=0$ für $i\in I$}\\
+\lambda_{11} &= 0 && \why{$\lambda_{11}+0=\lambda_{11}$}
+\end{align*}
+All coefficients vanish, so the columns in $J$ are linearly independent.
+\explain{Die Zeile $s_1$ ist die einzige Zeile, in der $\lambda_{11}$ noch steht; und in ihr stehen nur Spalten, deren Koeffizient schon null ist. Also fällt auch $\lambda_{11}$ weg. Damit sind alle $m+n-1$ Koeffizienten null und die Spalten unabhängig.}
+
+There are $m+n-1$ independent columns, so
+\begin{align*}
+\operatorname{rank}(A) &\ge m+n-1 && \why{$m+n-1$ linear unabhängige Spalten}
+\end{align*}
+\explain{Der Spaltenrang ist die maximale Zahl linear unabhängiger Spalten; $m+n-1$ Stück gibt es, also ist der Rang mindestens $m+n-1$.}
+
+Together with step 1:
+\begin{align*}
+\operatorname{rank}(A) &= m+n-1 && \why{$\ge m+n-1$ und $\le m+n-1$}
+\end{align*}
+Deleting a row leaves all linear dependencies between the columns unchanged, so the rank stays $m+n-1$; with only $m+n-1$ rows left, that is full row rank.
+Every single row can be deleted: the coefficient vector has all entries $1$ and $-1$, so none of the $m+n$ rows is the zero row or repeats another row.
+\explain{Eine Zeile, die Linearkombination der anderen ist, trägt nichts zum Zeilenrang bei; nach dem Streichen bleiben $m+n-1$ Zeilen mit Rang $m+n-1$ übrig. Genau diese Zeile lässt man in der Standardform des Transportproblems weg.}
+\[
+\boxed{\operatorname{rank}(A)=m+n-1,\ \text{and after deleting a redundant row the matrix has full row rank}}\ \square
+\]
+
+\aufgabe{Exercise 11.3 (Modeling transportation problems)}
+\angabe{1.\ Invent and formulate in words a (simple) real-world example from a field of your choice (like Example 4.1) that can be modeled by a transportation problem. 2.\ A colleague will state the mathematical model for your example in class; make sure that the correct transportation problem ends up on the board.}
+\explain{Ein Transportproblem braucht Angebotsorte mit Mengen, Bedarfsorte mit Mengen, gleiche Gesamtmenge auf beiden Seiten und Kosten je Verbindung. Diese vier Bausteine müssen in der Aufgabe stehen, sonst ist es kein Transportproblem.}
+
+\teil{1}
+\textbf{Example (bakery chain).}
+A bakery chain runs three production kitchens $p_1,p_2,p_3$ and four branch shops $s_1,s_2,s_3,s_4$ in one city.
+The kitchens can bake $40$, $60$ and $50$ crates per day, the shops order $30$, $50$, $40$ and $30$ crates.
+Every kitchen can deliver to every shop; the transport costs per crate in euros are
+
+\begin{center}
+\begin{tabular}{c|cccc}
+ & $s_1$ & $s_2$ & $s_3$ & $s_4$\\ \hline
+$p_1$ & 5 & 2 & 7 & 4\\
+$p_2$ & 6 & 3 & 4 & 5\\
+$p_3$ & 8 & 4 & 3 & 6
+\end{tabular}
+\end{center}
+How many crates should each kitchen send to each shop so that all orders are met at minimum transport cost?
+\explain{Angebot $40+60+50=150$ und Nachfrage $30+50+40+30=150$ sind gleich groß; das Problem ist ausgeglichen. Wäre es das nicht, müsste man einen Dummy-Knoten mit der Differenzmenge und Kosten null ergänzen, sonst ist das Modell unlösbar.}
+
+\teil{2}
+The model for the board, with the shipment $x_{ij}$ from kitchen $p_i$ to shop $s_j$ in crates:
+\begin{align*}
+\min\ & 5x_{11}+2x_{12}+7x_{13}+4x_{14}+6x_{21}+3x_{22}\\
+& \quad +4x_{23}+5x_{24}+8x_{31}+4x_{32}+3x_{33}+6x_{34} && \why{costs per crate from the table}\\
+\text{s.t.}\ & x_{11}+x_{12}+x_{13}+x_{14} = 40 && \why{supply $p_1$}\\
+& x_{21}+x_{22}+x_{23}+x_{24} = 60 && \why{supply $p_2$}\\
+& x_{31}+x_{32}+x_{33}+x_{34} = 50 && \why{supply $p_3$}\\
+& x_{11}+x_{21}+x_{31} = 30 && \why{demand $s_1$}\\
+& x_{12}+x_{22}+x_{32} = 50 && \why{demand $s_2$}\\
+& x_{13}+x_{23}+x_{33} = 40 && \why{demand $s_3$}\\
+& x_{14}+x_{24}+x_{34} = 30 && \why{demand $s_4$}\\
+& x_{ij}\ge 0 && \why{no negative shipments}
+\end{align*}
+\explain{Die ersten drei Zeilen sind die Angebotsrestriktionen: jede Küche liefert genau ihre Tagesmenge aus. Die nächsten vier sind die Nachfrage-restriktionen: jeder Laden bekommt genau seine Bestellung. Zusammen sind es $m+n=7$ Zeilen, davon eine redundant, und $mn=12$ Variablen — die Matrix ist genau die Transportmatrix aus Aufgabe 11.2 mit $m=3$, $n=4$.}
+
+Three things to check on the board, in this order: the row sums must equal the supplies, the column sums must equal the demands, and total supply must equal total demand.
+If the colleague mixes up rows and columns, the model describes the transposed problem; the optimal cost stays the same, the shipment plan does not.
+\explain{Vertauschte Zeilen und Spalten liefern ein anderes Optimalplan-Gitter, deshalb lohnt der Blick: Zeilen gehören zu den Küchen, Spalten zu den Läden.}
+
+\end{document}
